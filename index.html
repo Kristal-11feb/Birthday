@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Surprise</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+</head>
+<body>
+  <audio id="bgMusic" src="birthday.mp3" loop preload="metadata"></audio>
+
+  <button id="musicToggle" class="music-btn" type="button" aria-pressed="false">
+    Music: Off
+  </button>
+
+  <canvas id="confettiCanvas"></canvas>
+  <canvas id="splashCanvas"></canvas>
+
+  <!-- Lock / Gate Screen -->
+  <section id="gateScreen" class="screen active">
+    <div class="glass-card">
+      <div class="lock-icon">🎁</div>
+      <span class="badge">PRIVATE SURPRISE</span>
+      <h1>Enter the Secret Code</h1>
+      <p class="subtitle">Unlock the birthday cake, memory slices, album, and letter.</p>
+      <form id="gateForm">
+        <input id="passcodeInput" type="password" autocomplete="off" placeholder="PASSCODE" required />
+        <button class="primary-btn" type="submit">Unlock</button>
+      </form>
+      <p id="gateHint" class="hint"></p>
+    </div>
+  </section>
+
+  <!-- Main Surprise Screen -->
+  <section id="surpriseScreen" class="screen hidden">
+    <div id="mainCard" class="glass-card">
+      <span class="badge">HAPPY BIRTHDAY</span>
+      <h1>Time to Celebrate, <span class="highlight">Friend</span></h1>
+      <p id="typedGreeting" class="typed-text"></p>
+
+      <!-- Side-view Cake & Candles -->
+      <div id="sideCakeStage" class="cake-stage">
+        <div class="candles" id="candlesContainer"></div>
+        <div class="cake-tier top-tier">
+          <div class="icing"></div>
+        </div>
+        <div class="cake-tier bottom-tier">
+          <div class="sprinkles"></div>
+        </div>
+        <div class="cake-plate"></div>
+      </div>
+
+      <p id="cakeStatus" class="cake-status">Tap each candle to blow it out, or use the button below.</p>
+
+      <div id="candleActions" class="actions">
+        <button id="blowAllBtn" class="secondary-btn" type="button">Blow All Candles</button>
+        <button id="relightBtn" class="secondary-btn" type="button">Relight</button>
+      </div>
+
+      <!-- Top-down Slice Cutting Stage -->
+      <div id="topCakeStage" class="top-cake-stage hidden">
+        <div class="top-cake-plate">
+          <svg id="cakeTopSvg" class="cake-top-svg" viewBox="0 0 240 240" aria-label="Birthday cake top view"></svg>
+        </div>
+        <div class="actions single-action">
+          <button id="cutSliceBtn" class="primary-btn" type="button">Cut Next Slice</button>
+        </div>
+      </div>
+
+      <!-- Slice Reveal & Scattered Polaroids -->
+      <div id="sliceRevealStage" class="slice-reveal-stage hidden">
+        <div class="popped-slice-banner">
+          <div class="slice-wedge-icon"></div>
+          <div>
+            <div id="sliceTitle" class="slice-label">Slice 1</div>
+            <div id="sliceSubtitle" class="slice-sub">A memory served fresh</div>
+          </div>
+        </div>
+        <div id="photoScatterBoard" class="photo-scatter-board"></div>
+        <div class="actions single-action">
+          <button id="nextAfterSliceBtn" class="primary-btn" type="button">Continue</button>
+        </div>
+      </div>
+
+      <!-- Cherry Splash Stage -->
+      <div id="cherryStage" class="slice-reveal-stage hidden">
+        <p class="subtitle">One last topping before the album opens.</p>
+        <button id="cherrySplashBtn" class="cherry-btn" type="button">🍒 Drop the Cherry</button>
+      </div>
+
+      <!-- Memory Album Stage -->
+      <div id="albumStage" class="album-stage hidden">
+        <div class="album-header">
+          <div class="album-kicker">MEMORY KEEPSAKE</div>
+          <h2>Unforgettable Memories</h2>
+          <p id="albumIndicator" class="album-indicator">Page 1 of 1</p>
+        </div>
+
+        <div class="album-spread-scene">
+          <div class="album-single-book">
+            <div class="album-spine"></div>
+            <div class="album-ribbon"></div>
+            <div id="albumCurrentPage" class="album-leaf"></div>
+            <div id="albumFlipSheet" class="album-flip-sheet hidden">
+              <div id="albumFlipFront" class="flip-face"></div>
+              <div id="albumFlipBack" class="flip-face flip-back"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="album-controls">
+          <button id="prevPageBtn" class="secondary-btn" type="button">Previous Page</button>
+          <button id="nextPageBtn" class="primary-btn" type="button">Next Page</button>
+        </div>
+      </div>
+
+      <!-- Final Vintage Wishes Stage (3 Pages) -->
+      <div id="wishesStage" class="wishes-stage hidden">
+        <div class="wishes-header">
+          <div class="album-kicker">FINAL NOTE</div>
+          <h2>Birthday Letter</h2>
+          <p id="letterIndicator" class="album-indicator">Page 1 of 3</p>
+        </div>
+        <article class="vintage-paper">
+          <div class="vintage-stamp">SEALED</div>
+          <h3 id="vintageHeading" class="vintage-heading">Wishing You the Best Year Ahead</h3>
+          <div id="vintageLetterBody" class="vintage-letter-body"></div>
+          <div id="vintageSignoff" class="vintage-signoff">With warmth &amp; appreciation</div>
+        </article>
+        <div class="album-controls">
+          <button id="prevLetterBtn" class="secondary-btn" type="button">Previous Page</button>
+          <button id="nextLetterBtn" class="primary-btn" type="button">Next Page</button>
+        </div>
+        <div id="replayRow" class="replay-row hidden">
+          <button id="replaySurpriseBtn" class="replay-btn" type="button">Replay Surprise</button>
+        </div>
+      </div>
+
+      <!-- Final Surprise Stage -->
+      <div id="timelapseStage" class="timelapse-stage hidden">
+        <div class="album-header">
+          <div class="album-kicker">CHILDHOOD REEL</div>
+          <h2>Final Surprise !!</h2>
+        </div>
+
+        <div class="final-video-card">
+          <video
+            id="childhoodVideo"
+            src="videos/childhood-lapse.mp4"
+            playsinline
+            preload="metadata"
+            controls
+          ></video>
+          <div class="timelapse-scrub-bar">
+            <div id="timelapseFill" class="timelapse-fill"></div>
+          </div>
+        </div>
+
+        <div class="album-controls">
+          <button id="backToLetterBtn" class="secondary-btn" type="button">Back to Letter</button>
+          <button id="replayFromTimelapseBtn" class="replay-btn" type="button">Replay Surprise</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
