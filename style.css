@@ -43,18 +43,23 @@ body::after {
   pointer-events: none;
   overflow: hidden;
   z-index: 1;
-  transform: translateZ(0);
 }
 
 .ambient-heart {
-  position: absolute;
-  bottom: -44px;
-  left: 0;
-  width: 22px;
-  height: 22px;
+  position: fixed;
+  left: var(--x, 50%);
+  bottom: -48px;
+  width: var(--size, 22px);
+  height: var(--size, 22px);
+  color: var(--color, rgba(225, 29, 72, 0.36));
   opacity: 0;
   pointer-events: none;
-  transform: translate3d(0, 0, 0);
+  animation-name: heartFloatFade;
+  animation-duration: var(--duration, 10s);
+  animation-timing-function: linear;
+  animation-delay: var(--delay, 0s);
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
 }
 
 .ambient-heart svg {
@@ -64,13 +69,32 @@ body::after {
   fill: currentColor;
 }
 
+@keyframes heartFloatFade {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.75) rotate(-10deg);
+  }
+  15% {
+    opacity: var(--peak-opacity, 0.55);
+  }
+  50% {
+    transform: translate3d(14px, -55vh, 0) scale(1) rotate(6deg);
+  }
+  85% {
+    opacity: var(--peak-opacity, 0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-10px, -115vh, 0) scale(1.12) rotate(16deg);
+  }
+}
+
 .tap-hearts-layer {
   position: fixed;
   inset: 0;
   pointer-events: none;
   overflow: visible;
   z-index: 999;
-  transform: translateZ(0);
 }
 
 .tap-heart {
