@@ -727,7 +727,7 @@ const HEART_SVG = `
 `;
 
 /* CSS-driven ambient floating hearts with positive staggered delays */
-function initAmbientHearts(count = 16) {
+function initAmbientHearts(count = 24) {
   if (document.querySelector(".ambient-hearts")) return;
 
   const layer = document.createElement("div");
