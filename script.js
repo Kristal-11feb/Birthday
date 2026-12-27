@@ -207,7 +207,7 @@ function renderLetterPage(index) {
   letterIndicator.textContent = `Page ${letterPageIndex + 1} of ${LETTER_PAGES.length}`;
   prevLetterBtn.disabled = letterPageIndex === 0;
   nextLetterBtn.disabled = false;
-  nextLetterBtn.textContent = isLastPage ? "" : "Next Page";
+  nextLetterBtn.textContent = isLastPage ? "Final Surprise!" : "Next Page";
   nextLetterBtn.classList.toggle("finished-btn", isLastPage);
   replayRow.classList.toggle("hidden", !isLastPage);
 
