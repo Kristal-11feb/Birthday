@@ -873,5 +873,5 @@ function initButtonHeartBloom(heartsPerPress = 9) {
   window.addEventListener("click", handlePress, { passive: true, capture: true });
 }
 
-initAmbientHearts(16);
+initAmbientHearts(24);
 initButtonHeartBloom(9);
