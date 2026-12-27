@@ -207,7 +207,7 @@ function renderLetterPage(index) {
   letterIndicator.textContent = `Page ${letterPageIndex + 1} of ${LETTER_PAGES.length}`;
   prevLetterBtn.disabled = letterPageIndex === 0;
   nextLetterBtn.disabled = false;
-  nextLetterBtn.textContent = isLastPage ? "Final Surprise!" : "Next Page";
+  nextLetterBtn.textContent = isLastPage ? "Watch Childhood Reel" : "Next Page";
   nextLetterBtn.classList.toggle("finished-btn", isLastPage);
   replayRow.classList.toggle("hidden", !isLastPage);
 
@@ -421,20 +421,83 @@ function renderTopCake() {
   const total = CAKE_SLICES.length;
   const cx = 120;
   const cy = 120;
-  const r = 96;
-  const colors = ["#fda4af", "#c084fc", "#f9a8d4"];
+  const r = 90;
+
+  const sliceThemes = [
+    { base: "#f8b4c4", light: "#ffe4ea", dark: "#d4738b", rosette: "#fff5f7" },
+    { base: "#c9a0dc", light: "#f0e1fa", dark: "#8e5ea2", rosette: "#faf5ff" },
+    { base: "#f5c2a3", light: "#ffeedf", dark: "#c9845c", rosette: "#fffaf5" }
+  ];
+
+  const scallopCount = 24;
+  let buttercreamPath = "";
+  for (let s = 0; s < scallopCount; s += 1) {
+    const a1 = (s / scallopCount) * Math.PI * 2;
+    const aMid = ((s + 0.5) / scallopCount) * Math.PI * 2;
+    const a2 = ((s + 1) / scallopCount) * Math.PI * 2;
+    const x1 = cx + (r - 2) * Math.cos(a1);
+    const y1 = cy + (r - 2) * Math.sin(a1);
+    const xm = cx + (r + 5) * Math.cos(aMid);
+    const ym = cy + (r + 5) * Math.sin(aMid);
+    const x2 = cx + (r - 2) * Math.cos(a2);
+    const y2 = cy + (r - 2) * Math.sin(a2);
+    buttercreamPath += (s === 0 ? `M ${x1.toFixed(1)} ${y1.toFixed(1)} ` : "") +
+      `Q ${xm.toFixed(1)} ${ym.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)} `;
+  }
+  buttercreamPath += "Z";
 
   let svg = `
     <defs>
-      <radialGradient id="cakeSheen" cx="35%" cy="30%" r="70%">
-        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45" />
-        <stop offset="65%" stop-color="#ffffff" stop-opacity="0.05" />
-        <stop offset="100%" stop-color="#831843" stop-opacity="0.18" />
+      <filter id="plateShadow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#4a1d31" flood-opacity="0.28" />
+      </filter>
+      <filter id="cakeShadow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#3f1d2e" flood-opacity="0.32" />
+      </filter>
+      <filter id="cherryShadow" x="-40%" y="-40%" width="180%" height="180%">
+        <feDropShadow dx="1" dy="3" stdDeviation="2" flood-color="#500724" flood-opacity="0.4" />
+      </filter>
+      <radialGradient id="plateGrad" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#ffffff" />
+        <stop offset="70%" stop-color="#f8f4f6" />
+        <stop offset="100%" stop-color="#dfd3da" />
+      </radialGradient>
+      <radialGradient id="plateRim" cx="50%" cy="50%" r="50%">
+        <stop offset="82%" stop-color="transparent" />
+        <stop offset="94%" stop-color="rgba(183, 110, 121, 0.35)" />
+        <stop offset="100%" stop-color="rgba(255, 255, 255, 0.85)" />
+      </radialGradient>
+      <radialGradient id="cherryGrad" cx="34%" cy="30%" r="68%">
+        <stop offset="0%" stop-color="#ff6b8b" />
+        <stop offset="45%" stop-color="#dc143c" />
+        <stop offset="100%" stop-color="#6b051a" />
+      </radialGradient>
+      <radialGradient id="icingHighlight" cx="30%" cy="26%" r="68%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.48" />
+        <stop offset="55%" stop-color="#ffffff" stop-opacity="0.06" />
+        <stop offset="100%" stop-color="#4a1d31" stop-opacity="0.22" />
       </radialGradient>
     </defs>
-    <circle cx="${cx}" cy="${cy}" r="${r + 16}" fill="#fff1f2" stroke="#f9a8d4" stroke-width="3" />
-    <circle cx="${cx}" cy="${cy}" r="${r + 8}" fill="none" stroke="#fbcfe8" stroke-width="2" stroke-dasharray="6 6" />
+
+    <g filter="url(#plateShadow)">
+      <circle cx="${cx}" cy="${cy}" r="${r + 22}" fill="url(#plateGrad)" stroke="#e5d5dd" stroke-width="1.5" />
+      <circle cx="${cx}" cy="${cy}" r="${r + 16}" fill="url(#plateRim)" />
+      <circle cx="${cx}" cy="${cy}" r="${r + 10}" fill="none" stroke="#d4af37" stroke-opacity="0.38" stroke-width="1.2" />
+    </g>
+
+    <circle cx="${cx}" cy="${cy + 2}" r="${r + 4}" fill="rgba(74, 29, 49, 0.22)" filter="url(#cakeShadow)" />
   `;
+
+  for (let i = 0; i < total; i += 1) {
+    const t = sliceThemes[i % sliceThemes.length];
+    svg += `
+      <radialGradient id="sliceGrad-${i}" cx="35%" cy="30%" r="75%">
+        <stop offset="0%" stop-color="${t.light}" />
+        <stop offset="55%" stop-color="${t.base}" />
+        <stop offset="100%" stop-color="${t.dark}" />
+      </radialGradient>
+    `;
+  }
 
   for (let i = 0; i < total; i += 1) {
     const startAngle = (i / total) * Math.PI * 2 - Math.PI / 2;
@@ -452,29 +515,60 @@ function renderTopCake() {
     ].filter(Boolean).join(" ");
 
     const midAngle = (startAngle + endAngle) / 2;
-    const pushOut = i === currentSliceIndex ? 6 : 0;
+    const pushOut = i === currentSliceIndex ? 7 : 0;
     const ox = Math.cos(midAngle) * pushOut;
     const oy = Math.sin(midAngle) * pushOut;
 
-    const cherryX = cx + r * 0.56 * Math.cos(midAngle);
-    const cherryY = cy + r * 0.56 * Math.sin(midAngle);
+    const rosetteR = r * 0.62;
+    const cherryX = cx + rosetteR * Math.cos(midAngle);
+    const cherryY = cy + rosetteR * Math.sin(midAngle);
+
+    const s1Angle = startAngle + (endAngle - startAngle) * 0.3;
+    const s2Angle = startAngle + (endAngle - startAngle) * 0.72;
+    const s1x = cx + r * 0.42 * Math.cos(s1Angle);
+    const s1y = cy + r * 0.42 * Math.sin(s1Angle);
+    const s2x = cx + r * 0.78 * Math.cos(s2Angle);
+    const s2y = cy + r * 0.78 * Math.sin(s2Angle);
+
+    const t = sliceThemes[i % sliceThemes.length];
 
     svg += `
       <g class="cake-slice-group" data-index="${i}" data-mid-angle="${midAngle}"
          style="transform: translate(${ox.toFixed(1)}px, ${oy.toFixed(1)}px)">
-        <path class="${classes}" fill="${colors[i % colors.length]}" stroke="#fff5f7" stroke-width="2"
+        <path class="${classes}" fill="url(#sliceGrad-${i})" stroke="rgba(255, 250, 245, 0.85)" stroke-width="1.8"
           d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z" />
-        <path fill="url(#cakeSheen)" pointer-events="none"
+
+        <path fill="url(#icingHighlight)" pointer-events="none"
           d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z" />
-        <g class="cake-cherry-group ${i < currentSliceIndex ? "eaten" : ""}">
-          <path d="M ${cherryX.toFixed(2)} ${(cherryY - 4).toFixed(2)} Q ${(cherryX + 5).toFixed(2)} ${(cherryY - 13).toFixed(2)} ${(cherryX + 9).toFixed(2)} ${(cherryY - 12).toFixed(2)}"
-            fill="none" stroke="#166534" stroke-width="1.8" stroke-linecap="round" />
-          <circle cx="${cherryX.toFixed(2)}" cy="${cherryY.toFixed(2)}" r="7.5" fill="#e11d48" />
-          <circle cx="${(cherryX - 2.2).toFixed(2)}" cy="${(cherryY - 2.2).toFixed(2)}" r="2.2" fill="#ffe4e6" />
+
+        <line x1="${cx}" y1="${cy}" x2="${x1.toFixed(2)}" y2="${y1.toFixed(2)}" stroke="rgba(80, 7, 36, 0.25)" stroke-width="1.2" />
+
+        <rect x="${s1x.toFixed(1)}" y="${s1y.toFixed(1)}" width="5" height="2" rx="1" fill="#fde68a"
+          transform="rotate(${(i * 42 + 18) % 180} ${s1x.toFixed(1)} ${s1y.toFixed(1)})" />
+        <rect x="${s2x.toFixed(1)}" y="${s2y.toFixed(1)}" width="4.5" height="2" rx="1" fill="#fbcfe8"
+          transform="rotate(${(i * 65 + 75) % 180} ${s2x.toFixed(1)} ${s2y.toFixed(1)})" />
+
+        <g class="cake-cherry-group ${i < currentSliceIndex ? "eaten" : ""}" filter="url(#cherryShadow)">
+          <circle cx="${cherryX.toFixed(2)}" cy="${cherryY.toFixed(2)}" r="11.5" fill="${t.rosette}" stroke="rgba(183,110,121,0.22)" stroke-width="0.9" />
+          <path d="M ${(cherryX - 8).toFixed(1)} ${cherryY.toFixed(1)} A 8 8 0 1 1 ${(cherryX + 8).toFixed(1)} ${cherryY.toFixed(1)}"
+            fill="none" stroke="rgba(219, 39, 119, 0.16)" stroke-width="1.4" stroke-linecap="round" />
+
+          <path d="M ${cherryX.toFixed(2)} ${(cherryY - 5).toFixed(2)} Q ${(cherryX + 5).toFixed(2)} ${(cherryY - 16).toFixed(2)} ${(cherryX + 11).toFixed(2)} ${(cherryY - 14).toFixed(2)}"
+            fill="none" stroke="#166534" stroke-width="1.9" stroke-linecap="round" />
+
+          <circle cx="${cherryX.toFixed(2)}" cy="${cherryY.toFixed(2)}" r="7.5" fill="url(#cherryGrad)" />
+          <ellipse cx="${(cherryX - 2.3).toFixed(2)}" cy="${(cherryY - 2.6).toFixed(2)}" rx="2.3" ry="1.4"
+            fill="#ffe4e6" opacity="0.9" transform="rotate(-25 ${(cherryX - 2.3).toFixed(2)} ${(cherryY - 2.6).toFixed(2)})" />
         </g>
       </g>
     `;
   }
+
+  svg += `
+    <path d="${buttercreamPath}" fill="none" stroke="rgba(255, 250, 248, 0.9)" stroke-width="3.2" pointer-events="none" />
+    <circle cx="${cx}" cy="${cy}" r="12" fill="#fff5f7" stroke="rgba(183,110,121,0.28)" stroke-width="1" pointer-events="none" />
+    <circle cx="${cx - 2}" cy="${cy - 2}" r="4.5" fill="#ffffff" opacity="0.85" pointer-events="none" />
+  `;
 
   cakeTopSvg.innerHTML = svg;
 }
@@ -658,7 +752,6 @@ nextPageBtn.addEventListener("click", () => {
   }
 });
 
-// Auto-pause bgMusic while an album video plays; restore only if it was playing beforehand.
 albumStage.addEventListener("play", (e) => {
   if (e.target.tagName !== "VIDEO") return;
   stopPhotoAudio();
@@ -726,8 +819,7 @@ const HEART_SVG = `
   </svg>
 `;
 
-/* CSS-driven ambient floating hearts with positive staggered delays */
-function initAmbientHearts(count = 24) {
+function initAmbientHearts(count = 36) {
   if (document.querySelector(".ambient-hearts")) return;
 
   const layer = document.createElement("div");
@@ -735,10 +827,11 @@ function initAmbientHearts(count = 24) {
   layer.setAttribute("aria-hidden", "true");
 
   const palette = [
-    "rgba(225, 29, 72, 0.36)",
-    "rgba(244, 114, 182, 0.44)",
-    "rgba(183, 110, 121, 0.40)",
-    "rgba(217, 119, 6, 0.28)"
+    "rgba(225, 29, 72, 0.52)",
+    "rgba(244, 114, 182, 0.62)",
+    "rgba(236, 72, 153, 0.55)",
+    "rgba(192, 132, 252, 0.45)",
+    "rgba(251, 113, 133, 0.58)"
   ];
 
   for (let i = 0; i < count; i += 1) {
@@ -746,13 +839,13 @@ function initAmbientHearts(count = 24) {
     heart.className = "ambient-heart";
     heart.innerHTML = HEART_SVG;
 
-    const x = ((i + 0.5) / count) * 100 + (Math.random() * 6 - 3);
-    const size = Math.round(15 + Math.random() * 16);
-    const duration = (8 + Math.random() * 6).toFixed(2) + "s";
-    const delay = ((i / count) * 8 + Math.random() * 1.5).toFixed(2) + "s";
-    const peakOpacity = (0.38 + Math.random() * 0.3).toFixed(2);
+    const x = Math.random() * 100;
+    const size = Math.round(12 + Math.random() * 24);
+    const duration = (5 + Math.random() * 5.5).toFixed(2) + "s";
+    const delay = ((i / count) * 5 + Math.random() * 1.2).toFixed(2) + "s";
+    const peakOpacity = (0.58 + Math.random() * 0.35).toFixed(2);
 
-    heart.style.setProperty("--x", `${Math.max(4, Math.min(96, x)).toFixed(1)}%`);
+    heart.style.setProperty("--x", `${Math.max(2, Math.min(98, x)).toFixed(1)}%`);
     heart.style.setProperty("--size", `${size}px`);
     heart.style.setProperty("--color", palette[i % palette.length]);
     heart.style.setProperty("--duration", duration);
@@ -766,7 +859,6 @@ function initAmbientHearts(count = 24) {
   document.body.prepend(layer);
 }
 
-/* Mobile-safe button tap heart bloom using WAAPI + rAF fallback */
 function initButtonHeartBloom(heartsPerPress = 9) {
   let layer = document.querySelector(".tap-hearts-layer");
   if (!layer) {
@@ -873,5 +965,5 @@ function initButtonHeartBloom(heartsPerPress = 9) {
   window.addEventListener("click", handlePress, { passive: true, capture: true });
 }
 
-initAmbientHearts(24);
+initAmbientHearts(36);
 initButtonHeartBloom(9);
