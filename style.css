@@ -1075,3 +1075,7 @@ textarea {
   font-family: system-ui, -apple-system, sans-serif;
   font-size: 0.96rem;
 }
+button {
+  font-family: "Comic Sans MS", "Comic Neue", cursive;
+  font-size: 0.96rem;
+}
