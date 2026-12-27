@@ -1079,3 +1079,8 @@ button {
   font-family: "Comic Sans MS", "Comic Neue", cursive;
   font-size: 0.96rem;
 }
+.cake-wedge-path.active-target {
+  stroke: #fef08a;
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 9px rgba(245, 158, 11, 0.55));
+}
