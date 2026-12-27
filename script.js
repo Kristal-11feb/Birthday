@@ -726,14 +726,13 @@ const HEART_SVG = `
   </svg>
 `;
 
-/* GPU-safe ambient floating hearts (immune to Android CSS var/vh keyframe stalls) */
-function initAmbientHearts(count = 14) {
+/* CSS-driven ambient floating hearts with positive staggered delays */
+function initAmbientHearts(count = 16) {
   if (document.querySelector(".ambient-hearts")) return;
 
   const layer = document.createElement("div");
   layer.className = "ambient-hearts";
   layer.setAttribute("aria-hidden", "true");
-  document.body.prepend(layer);
 
   const palette = [
     "rgba(225, 29, 72, 0.36)",
@@ -742,68 +741,29 @@ function initAmbientHearts(count = 14) {
     "rgba(217, 119, 6, 0.28)"
   ];
 
-  const items = [];
-
   for (let i = 0; i < count; i += 1) {
     const heart = document.createElement("span");
     heart.className = "ambient-heart";
     heart.innerHTML = HEART_SVG;
 
+    const x = ((i + 0.5) / count) * 100 + (Math.random() * 6 - 3);
     const size = Math.round(15 + Math.random() * 16);
-    const color = palette[i % palette.length];
-    heart.style.width = `${size}px`;
-    heart.style.height = `${size}px`;
-    heart.style.color = color;
+    const duration = (8 + Math.random() * 6).toFixed(2) + "s";
+    const delay = ((i / count) * 8 + Math.random() * 1.5).toFixed(2) + "s";
+    const peakOpacity = (0.38 + Math.random() * 0.3).toFixed(2);
+
+    heart.style.setProperty("--x", `${Math.max(4, Math.min(96, x)).toFixed(1)}%`);
+    heart.style.setProperty("--size", `${size}px`);
+    heart.style.setProperty("--color", palette[i % palette.length]);
+    heart.style.setProperty("--duration", duration);
+    heart.style.setProperty("--delay", delay);
+    heart.style.setProperty("--peak-opacity", peakOpacity);
+    heart.style.animationPlayState = "running";
+
     layer.appendChild(heart);
-
-    items.push({
-      el: heart,
-      xPct: ((i + 0.5) / count) * 100 + (Math.random() * 6 - 3),
-      progress: Math.random(),
-      speed: 0.055 + Math.random() * 0.045,
-      swayAmp: 12 + Math.random() * 22,
-      swayPhase: Math.random() * Math.PI * 2,
-      rotBase: (Math.random() - 0.5) * 28,
-      peakOpacity: 0.36 + Math.random() * 0.32
-    });
   }
 
-  let lastTime = performance.now();
-
-  function frame(now) {
-    const dt = Math.min(0.05, (now - lastTime) / 1000);
-    lastTime = now;
-
-    const vw = window.innerWidth || 360;
-    const vh = window.innerHeight || 800;
-
-    for (let i = 0; i < items.length; i += 1) {
-      const it = items[i];
-      it.progress += it.speed * dt;
-      if (it.progress >= 1) {
-        it.progress -= 1;
-        it.xPct = 4 + Math.random() * 92;
-        it.swayPhase = Math.random() * Math.PI * 2;
-      }
-
-      const p = it.progress;
-      const y = vh + 36 - p * (vh + 110);
-      const sway = Math.sin(p * Math.PI * 2 + it.swayPhase) * it.swayAmp;
-      const x = (it.xPct / 100) * vw + sway;
-      const rot = it.rotBase + Math.sin(p * Math.PI * 2 + it.swayPhase) * 14;
-
-      let alpha = it.peakOpacity;
-      if (p < 0.14) alpha *= p / 0.14;
-      else if (p > 0.84) alpha *= (1 - p) / 0.16;
-
-      it.el.style.opacity = alpha.toFixed(3);
-      it.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
-    }
-
-    requestAnimationFrame(frame);
-  }
-
-  requestAnimationFrame(frame);
+  document.body.prepend(layer);
 }
 
 /* Mobile-safe button tap heart bloom using WAAPI + rAF fallback */
@@ -913,5 +873,5 @@ function initButtonHeartBloom(heartsPerPress = 9) {
   window.addEventListener("click", handlePress, { passive: true, capture: true });
 }
 
-initAmbientHearts(14);
+initAmbientHearts(16);
 initButtonHeartBloom(9);
