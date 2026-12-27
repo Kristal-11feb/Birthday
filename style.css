@@ -1020,3 +1020,58 @@ input:focus {
   pointer-events: none;
   z-index: 2;
 }
+/* Scale up Great Vibes for readability on mobile & desktop */
+body {
+  font-size: 1.25rem;
+}
+
+h1 {
+  font-size: clamp(2.1rem, 7.5vw, 2.85rem);
+  line-height: 1.2;
+}
+
+.album-header h2,
+.wishes-header h2 {
+  font-size: clamp(1.9rem, 6.5vw, 2.7rem);
+  line-height: 1.2;
+}
+
+.subtitle,
+.typed-text {
+  font-size: 1.45rem;
+  line-height: 1.45;
+}
+
+.hint,
+.cake-status,
+.album-indicator,
+.slice-sub {
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+
+.slice-label {
+  font-size: 1.55rem;
+}
+
+.polaroid-note,
+.album-caption {
+  font-size: 1.3rem;
+  line-height: 1.3;
+}
+
+.badge,
+.album-kicker,
+.album-page-tag {
+  font-size: 1.15rem;
+  letter-spacing: 0.5px;
+}
+
+/* Keep buttons and inputs crisp and compact */
+button,
+input,
+select,
+textarea {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.96rem;
+}
